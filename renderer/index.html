@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:;" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TV Remote</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-state="idle">
+  <!-- Icon set -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></symbol>
+    <symbol id="i-input" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 12h8"/><path d="M13 9l3 3-3 3"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 13L4 8l5-5"/><path d="M4 8h10a6 6 0 0 1 0 12h-3"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9.5l4 5"/><path d="M21 9.5l-4 5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.4v.2"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9"/><path d="M19 7h1"/><path d="M4 17h1"/><path d="M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
+    <symbol id="i-rewind" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M11.5 6v12L3 12zM21 6v12l-8.5-6z"/></symbol>
+    <symbol id="i-forward" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12.5 6v12L21 12zM3 6v12l8.5-6z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M8 5v14l11-7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.5 6.5h11v11h-11z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+    <symbol id="i-guide" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/><path d="M9 9v11"/></symbol>
+    <symbol id="i-keypad" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4h3v3H5zM10.5 4h3v3h-3zM16 4h3v3h-3zM5 9.5h3v3H5zM10.5 9.5h3v3h-3zM16 9.5h3v3h-3zM5 15h3v3H5zM10.5 15h3v3h-3zM16 15h3v3h-3z"/></symbol>
+    <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3z"/><path d="M12 13v7"/></symbol>
+  </svg>
+
+  <header class="titlebar">
+    <span class="brand">TV Remote</span>
+    <button id="pinBtn" class="tb-btn" type="button" aria-pressed="false" aria-label="Keep window on top" title="Keep on top">
+      <svg class="icon"><use href="#i-pin"/></svg>
+    </button>
+  </header>
+
+  <div class="app">
+    <section class="device" aria-label="Connection">
+      <div class="device-status">
+        <span id="statusDot" class="dot" aria-hidden="true"></span>
+        <div class="device-text" role="status" aria-live="polite">
+          <strong id="statusText">Not connected</strong>
+          <span id="statusDetail" class="muted">Enter your TV's IP address, or scan to find it.</span>
+        </div>
+        <button id="detailsBtn" class="link-btn" type="button" title="TV details and activity log">Details</button>
+      </div>
+
+      <form id="connForm" class="conn" novalidate>
+        <input id="ipInput" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"
+               maxlength="253" aria-label="TV IP address" aria-describedby="formError" placeholder="192.168.1.50" />
+        <button id="scanBtn" class="btn icon-btn" type="button" aria-label="Scan the network for TVs" title="Scan the network for TVs">
+          <svg class="icon"><use href="#i-search"/></svg>
+        </button>
+        <button id="connectBtn" class="btn primary" type="submit">Connect</button>
+      </form>
+      <p id="formError" class="field-error" role="alert" hidden></p>
+
+      <div id="nowBar" class="now" hidden>
+        <span id="nowApp" class="now-app"></span>
+        <div id="nowVol" class="now-vol" hidden>
+          <span id="volLabel" class="muted">Volume</span>
+          <div class="meter" aria-hidden="true"><div id="volFill" class="meter-fill"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <main id="remote" class="remote" aria-label="Remote control">
+      <div class="r-top">
+        <button class="key round power" data-key="KEYCODE_POWER" aria-label="Power" title="Power">
+          <svg class="icon"><use href="#i-power"/></svg>
+        </button>
+        <span id="led" class="led" aria-hidden="true"></span>
+        <button class="key round" data-key="KEYCODE_TV_INPUT" aria-label="Input source" title="Input source">
+          <svg class="icon"><use href="#i-input"/></svg>
+        </button>
+      </div>
+
+      <div class="dpad" role="group" aria-label="Navigation">
+        <button class="wedge up" data-key="KEYCODE_DPAD_UP" aria-label="Up" title="Up (↑)"><svg class="icon"><use href="#i-up"/></svg></button>
+        <button class="wedge left" data-key="KEYCODE_DPAD_LEFT" aria-label="Left" title="Left (←)"><svg class="icon"><use href="#i-left"/></svg></button>
+        <button class="wedge right" data-key="KEYCODE_DPAD_RIGHT" aria-label="Right" title="Right (→)"><svg class="icon"><use href="#i-right"/></svg></button>
+        <button class="wedge down" data-key="KEYCODE_DPAD_DOWN" aria-label="Down" title="Down (↓)"><svg class="icon"><use href="#i-down"/></svg></button>
+        <button class="ok" data-key="KEYCODE_DPAD_CENTER" aria-label="OK" title="OK (Enter)">OK</button>
+      </div>
+
+      <div class="r-nav">
+        <button class="key round" data-key="KEYCODE_BACK" aria-label="Back" title="Back (Backspace)"><svg class="icon"><use href="#i-back"/></svg></button>
+        <button class="key round" data-key="KEYCODE_HOME" aria-label="Home" title="Home (H)"><svg class="icon"><use href="#i-home"/></svg></button>
+        <button class="key round" data-key="KEYCODE_MENU" aria-label="Menu" title="Menu"><svg class="icon"><use href="#i-menu"/></svg></button>
+      </div>
+
+      <div class="r-rockers">
+        <div class="rocker" role="group" aria-label="Volume">
+          <button data-key="KEYCODE_VOLUME_UP" aria-label="Volume up" title="Volume up (+)"><svg class="icon"><use href="#i-plus"/></svg></button>
+          <span class="rocker-label" aria-hidden="true">VOL</span>
+          <button data-key="KEYCODE_VOLUME_DOWN" aria-label="Volume down" title="Volume down (−)"><svg class="icon"><use href="#i-minus"/></svg></button>
+        </div>
+
+        <div class="r-mid">
+          <button class="key round sm" data-key="KEYCODE_VOLUME_MUTE" aria-label="Mute" title="Mute (M)"><svg class="icon"><use href="#i-mute"/></svg></button>
+          <button class="key round sm" data-key="KEYCODE_INFO" aria-label="Info" title="Info"><svg class="icon"><use href="#i-info"/></svg></button>
+          <button class="key round sm" data-key="KEYCODE_SETTINGS" aria-label="Settings" title="Settings"><svg class="icon"><use href="#i-settings"/></svg></button>
+        </div>
+
+        <div class="rocker" role="group" aria-label="Channel">
+          <button data-key="KEYCODE_CHANNEL_UP" aria-label="Channel up" title="Channel up (Page Up)"><svg class="icon"><use href="#i-up"/></svg></button>
+          <span class="rocker-label" aria-hidden="true">CH</span>
+          <button data-key="KEYCODE_CHANNEL_DOWN" aria-label="Channel down" title="Channel down (Page Down)"><svg class="icon"><use href="#i-down"/></svg></button>
+        </div>
+      </div>
+
+      <div class="r-media" role="group" aria-label="Playback">
+        <button data-key="KEYCODE_MEDIA_REWIND" aria-label="Rewind" title="Rewind"><svg class="icon"><use href="#i-rewind"/></svg></button>
+        <button data-key="KEYCODE_MEDIA_PLAY" aria-label="Play" title="Play (Space)"><svg class="icon"><use href="#i-play"/></svg></button>
+        <button data-key="KEYCODE_MEDIA_PAUSE" aria-label="Pause" title="Pause"><svg class="icon"><use href="#i-pause"/></svg></button>
+        <button data-key="KEYCODE_MEDIA_STOP" aria-label="Stop" title="Stop"><svg class="icon"><use href="#i-stop"/></svg></button>
+        <button data-key="KEYCODE_MEDIA_FAST_FORWARD" aria-label="Fast forward" title="Fast forward"><svg class="icon"><use href="#i-forward"/></svg></button>
+      </div>
+
+      <div class="r-util">
+        <button class="key pill" data-key="KEYCODE_GUIDE"><svg class="icon"><use href="#i-guide"/></svg>Guide</button>
+        <button id="keypadToggle" class="key pill" type="button" aria-expanded="false" aria-controls="keypad">
+          <svg class="icon"><use href="#i-keypad"/></svg>Keypad
+        </button>
+      </div>
+
+      <div id="keypad" class="keypad" hidden>
+        <div class="numpad" role="group" aria-label="Number keys">
+          <button class="key num" data-key="KEYCODE_1">1</button>
+          <button class="key num" data-key="KEYCODE_2">2</button>
+          <button class="key num" data-key="KEYCODE_3">3</button>
+          <button class="key num" data-key="KEYCODE_4">4</button>
+          <button class="key num" data-key="KEYCODE_5">5</button>
+          <button class="key num" data-key="KEYCODE_6">6</button>
+          <button class="key num" data-key="KEYCODE_7">7</button>
+          <button class="key num" data-key="KEYCODE_8">8</button>
+          <button class="key num" data-key="KEYCODE_9">9</button>
+          <button class="key num zero" data-key="KEYCODE_0">0</button>
+        </div>
+        <div class="colours" role="group" aria-label="Colour keys">
+          <button class="colour red" data-key="KEYCODE_PROG_RED" aria-label="Red" title="Red"></button>
+          <button class="colour green" data-key="KEYCODE_PROG_GREEN" aria-label="Green" title="Green"></button>
+          <button class="colour yellow" data-key="KEYCODE_PROG_YELLOW" aria-label="Yellow" title="Yellow"></button>
+          <button class="colour blue" data-key="KEYCODE_PROG_BLUE" aria-label="Blue" title="Blue"></button>
+        </div>
+      </div>
+
+      <div id="apps" class="apps" role="group" aria-label="Apps">
+        <button class="key pill app" data-applink="https://www.youtube.com">YouTube</button>
+        <button class="key pill app" data-applink="netflix://">Netflix</button>
+        <button class="key pill app" data-applink="https://app.primevideo.com">Prime Video</button>
+        <button class="key pill app" data-applink="https://www.disneyplus.com">Disney+</button>
+      </div>
+    </main>
+
+    <p class="hint muted">Keyboard: arrows, Enter, Backspace, + / −, M to mute, 0–9</p>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Pairing dialog -->
+  <dialog id="pairDialog" class="dialog" aria-labelledby="pairTitle">
+    <form id="pairForm" novalidate>
+      <h2 id="pairTitle">Enter the code on your TV</h2>
+      <p class="muted">Your TV is showing a 6-character code using 0–9 and A–F.</p>
+      <input id="pairCode" class="code-input" type="text" maxlength="6" autocomplete="off" spellcheck="false"
+             autocapitalize="characters" aria-label="Pairing code" aria-describedby="pairError" placeholder="A1B2C3" />
+      <p id="pairError" class="field-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="pairCancel" class="btn" type="button">Cancel</button>
+        <button id="pairSubmit" class="btn primary" type="submit">Pair</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Scan dialog -->
+  <dialog id="scanDialog" class="dialog" aria-labelledby="scanTitle">
+    <h2 id="scanTitle">Find your TV</h2>
+    <p id="scanStatus" class="muted" role="status" aria-live="polite"></p>
+    <div class="meter scan-meter" aria-hidden="true"><div id="scanFill" class="meter-fill"></div></div>
+    <ul id="scanResults" class="scan-list"></ul>
+    <div class="dialog-actions">
+      <button id="scanAgain" class="btn" type="button" hidden>Scan again</button>
+      <button id="scanClose" class="btn" type="button">Cancel</button>
+    </div>
+  </dialog>
+
+  <!-- TV details / diagnostics dialog -->
+  <dialog id="diagDialog" class="dialog diag" aria-labelledby="diagTitle">
+    <h2 id="diagTitle">TV details</h2>
+    <dl id="diagFacts" class="facts"></dl>
+    <h3 id="diagLogTitle">Activity log</h3>
+    <pre id="diagLog" class="log" tabindex="0" aria-labelledby="diagLogTitle"></pre>
+    <div class="dialog-actions">
+      <button id="diagOpenLog" class="btn" type="button">Open log file</button>
+      <button id="diagCopy" class="btn" type="button">Copy report</button>
+      <button id="diagClose" class="btn primary" type="button">Close</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+{
+  "name": "tv-remote-app",
+  "version": "1.1.0",
+  "description": "Control an Android TV or Vestel TV from your PC",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win",
+    "build:dir": "electron-builder --win --dir"
+  },
+  "dependencies": {
+    "androidtv-remote": "^1.0.10"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0"
+  },
+  "overrides": {
+    "protobufjs": "^7.6.6",
+    "node-forge": "^1.4.4"
+  },
+  "allowScripts": {
+    "core-js@3.51.0": true,
+    "electron-winstaller@5.4.0": true
+  },
+  "build": {
+    "appId": "com.tvremote.app",
+    "productName": "TV Remote",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "package.json",
+      "!node_modules/androidtv-remote/{src,example,.idea,.babelrc}",
+      "!node_modules/{@types,undici-types}/**",
+      "!node_modules/**/*.{md,markdown,map,d.ts}",
+      "!node_modules/**/{test,tests,__tests__,docs,example,examples}/**"
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "compression": "maximum",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "TV Remote",
+      "uninstallDisplayName": "TV Remote",
+      "artifactName": "TV-Remote-Setup-${version}.${ext}"
+    },
+    "asar": true
+  }
+}
